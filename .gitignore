@@ -1,0 +1,27 @@
+# Secrets
+.env
+.env.*
+!.env.example
+secrets/
+*.pem
+# Python
+.venv/
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+# Node
+node_modules/
+# Local indexes and outputs
+.chroma/
+*.faiss
+runs/
+traces/
+*.log
+# Claude Code local settings
+.claude/settings.local.json
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/*
+!.vscode/extensions.json
