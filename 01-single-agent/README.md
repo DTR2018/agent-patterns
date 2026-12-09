@@ -2,6 +2,8 @@
 
 A minimal agent with two tools, tool limits, a turn cap and a typed output validated with Pydantic that fails loudly and escalates.
 
+See also: [tutorials/pure-python-agent](../tutorials/pure-python-agent/), step 2, `v2_agent_loop.py` (the agent loop by hand).
+
 ## What it shows
 
 - Agent loop: the model decides, your code runs tools

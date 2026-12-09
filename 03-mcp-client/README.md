@@ -2,6 +2,8 @@
 
 Connect the agent to MCP servers through `mcp_servers`, and Claude Code through `.mcp.json`.
 
+See also: [tutorials/pure-python-agent](../tutorials/pure-python-agent/), step 3, `v3_mcp_client.py` (MCP servers over stdio).
+
 ## What it shows
 
 - Local and remote MCP servers

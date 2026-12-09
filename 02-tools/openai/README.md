@@ -2,13 +2,15 @@
 
 OpenAI Agents SDK
 
+See also: the hand-written version in [tutorials/pure-python-agent](../../tutorials/pure-python-agent/).
+
 ## Setup (uv)
 
 First time you build this version:
 
 ```bash
 uv init --bare --name tools-openai
-uv add openai openai-agents mcp pydantic python-dotenv
+uv add openai-agents python-dotenv
 uv add --editable ../../shared
 uv add --dev pytest
 ```

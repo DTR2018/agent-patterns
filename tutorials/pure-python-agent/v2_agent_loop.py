@@ -14,7 +14,7 @@ config = dotenv_values(Path(__file__).with_name(".env"), interpolate=False)
 api_key = config.get("OPENAI_API_KEY")
 MODEL = config.get("OPENAI_MODEL")
 if not api_key or not MODEL:
-    sys.exit("Set OPENAI_API_KEY and OPENAI_MODEL in the .env beside agent-harness.py.")
+    sys.exit("Set OPENAI_API_KEY and OPENAI_MODEL in the .env beside this script.")
 
 # Initialize OpenAI client
 client = OpenAI(api_key=api_key, base_url="https://api.openai.com/v1")

@@ -13,6 +13,7 @@ Public repo of small, runnable agent pattern examples. See AGENTS.md for shared 
 - Every version of a pattern must use the same task, `shared/` contracts and data.
 - Contracts are in `shared/agent_shared/contracts.py` (import `agent_shared.contracts`). Do not change a schema without updating the golden cases.
 - Use only synthetic data from `shared/data/`.
+- `tutorials/` hold step-by-step walkthroughs; keep each step a runnable file and keep the steps in order.
 - Do not read `.env` or anything under `secrets/`.
 - Do not edit `08-evals/golden/` (expected answers are set by hand).
 

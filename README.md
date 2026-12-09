@@ -22,6 +22,14 @@ A **benefits eligibility assistant** on synthetic data: answer eligibility quest
 | [07-context](07-context/) | Context engineering | Compaction, state outside the context, trimming tool results, prompt caching |
 | [08-evals](08-evals/) | Evals | Golden cases, test harness, baseline score, trace reading |
 
+## Tutorials
+
+Step-by-step walkthroughs kept intact, with links from the matching patterns:
+
+| Folder | Source | Steps |
+|---|---|---|
+| [tutorials/pure-python-agent](tutorials/pure-python-agent/) | Tech With Tim, "How to Build AI Agents in Pure Python" | Chat, one tool call, agent loop, MCP, memory, full harness |
+
 Shared synthetic data and contracts live in [shared/](shared/) (the `agent-shared` package).
 
 ## Layout
