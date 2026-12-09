@@ -8,7 +8,7 @@ First time you build this version:
 
 ```bash
 uv init --bare --name tools-openai
-uv add openai-agents python-dotenv
+uv add openai openai-agents mcp pydantic python-dotenv
 uv add --editable ../../shared
 uv add --dev pytest
 ```

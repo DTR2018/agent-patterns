@@ -1,0 +1,5 @@
+dave is the developer working on this code by following along with Tech with Tim.
+
+this is just a temp file for use in this example.
+
+we are on the planet earth, third planet from the Sun out of 8 planets in the solar system.
