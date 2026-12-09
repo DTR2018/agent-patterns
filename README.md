@@ -22,7 +22,7 @@ A **benefits eligibility assistant** on synthetic data: answer eligibility quest
 | [07-context](07-context/) | Context engineering | Compaction, state outside the context, trimming tool results, prompt caching |
 | [08-evals](08-evals/) | Evals | Golden cases, test harness, baseline score, trace reading |
 
-Shared synthetic data and contracts live in [shared/](shared/).
+Shared synthetic data and contracts live in [shared/](shared/) (the `agent-shared` package).
 
 ## Layout
 
@@ -47,16 +47,25 @@ Shared synthetic data and contracts live in [shared/](shared/).
 - Rules that must hold go in code (hooks, permissions, validation), not only in prompts.
 - Change one thing at a time and rerun the same cases.
 
-## Setup
+## Setup (uv)
 
-Each version folder is self-contained with its own `requirements.txt` and `.env`.
+Install uv once: `winget install astral-sh.uv` (Windows) or see docs.astral.sh/uv. The repo pins Python 3.12 in `.python-version`.
+
+Each version folder is its own uv project with `pyproject.toml` and `uv.lock`; shared contracts come in as an editable local package (`agent-shared`, in `shared/`).
 
 ```bash
 cd 01-single-agent/anthropic
-python -m venv .venv
-source .venv/bin/activate        # Windows Git Bash: source .venv/Scripts/activate
-pip install -r requirements.txt
-cp .env.example .env              # add your API key; never commit .env
+uv sync                       # create .venv and install the locked versions
+cp ../../.env.example .env    # add your key; never commit .env
+uv run python main.py
+uv run pytest -q
+```
+
+Each version's README lists the one-time commands that create its project. Commit `pyproject.toml` and `uv.lock`; never commit `.venv` or `.env`.
+
+```python
+from agent_shared.contracts import ApplicantCase, Determination, Failure
+from agent_shared import DATA_DIR
 ```
 
 ## Data and safety

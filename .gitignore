@@ -25,3 +25,6 @@ traces/
 Thumbs.db
 .vscode/*
 !.vscode/extensions.json
+# Build artifacts
+dist/
+*.egg-info/

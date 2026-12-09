@@ -2,15 +2,26 @@
 
 Local model (for example via Ollama)
 
-## Setup
+## Setup (uv)
+
+First time you build this version:
 
 ```bash
-python -m venv .venv
-source .venv/bin/activate        # Windows Git Bash: source .venv/Scripts/activate
-pip install ollama
+uv init --bare --name single-agent-local-model
+uv add ollama python-dotenv
+uv add --editable ../../shared
+uv add --dev pytest
 ```
 
-Key: `(none)` in this folder's `.env` (never committed).
+After that, or on a fresh clone:
+
+```bash
+uv sync
+uv run python main.py
+uv run pytest -q
+```
+
+No API key needed; requires a local model server (for example Ollama) running.
 
 ## Status
 

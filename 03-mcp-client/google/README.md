@@ -2,15 +2,26 @@
 
 Google Agent Development Kit (ADK)
 
-## Setup
+## Setup (uv)
+
+First time you build this version:
 
 ```bash
-python -m venv .venv
-source .venv/bin/activate        # Windows Git Bash: source .venv/Scripts/activate
-pip install google-adk
+uv init --bare --name mcp-client-google
+uv add google-adk python-dotenv
+uv add --editable ../../shared
+uv add --dev pytest
 ```
 
-Key: `GOOGLE_API_KEY` in this folder's `.env` (never committed).
+After that, or on a fresh clone:
+
+```bash
+uv sync
+uv run python main.py
+uv run pytest -q
+```
+
+Key: `GOOGLE_API_KEY` in this folder's `.env`, loaded with `python-dotenv` (never committed).
 
 ## Status
 
