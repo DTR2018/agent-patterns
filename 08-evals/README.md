@@ -9,9 +9,9 @@ A test harness: inject, execute, capture, score, report.
 - Baseline per architecture; refusal and attack cases must stay at 100%
 - Trace reading: find the first failing span, name the layer, fix one thing, rerun
 
-## Run
+## Layout
 
-See the root README setup. Pattern code coming soon.
+Vendor-neutral: one harness and one golden set. Any version in 01-07 plugs in through a small adapter, so every vendor is scored on the same cases.
 
 ## Notes
 

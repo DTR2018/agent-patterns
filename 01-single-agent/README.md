@@ -1,6 +1,6 @@
 # One agent
 
-A minimal Claude Agent SDK agent: `@tool` functions served as an in-process MCP server, `allowed_tools`, `disallowed_tools`, `max_turns`, and a typed output validated with Pydantic that fails loudly and escalates.
+A minimal agent with two tools, tool limits, a turn cap and a typed output validated with Pydantic that fails loudly and escalates.
 
 ## What it shows
 
@@ -8,9 +8,25 @@ A minimal Claude Agent SDK agent: `@tool` functions served as an in-process MCP 
 - Limits: tool allow/deny lists and a turn cap
 - Contracts: validate output; on failure return status=failed with a reason
 
-## Run
+## Versions
 
-See the root README setup. Pattern code coming soon.
+| Folder | Approach | Status |
+|---|---|---|
+| [anthropic/](anthropic/) | Claude Agent SDK | Not started |
+| [openai/](openai/) | OpenAI Agents SDK | Not started |
+| [google/](google/) | Google Agent Development Kit (ADK) | Not started |
+| [pure-python/](pure-python/) | No framework: the agent loop written by hand | Not started |
+| [local-model/](local-model/) | Local model (for example via Ollama) | Not started |
+
+## Comparison
+
+| | anthropic | openai | google | pure-python | local-model |
+|---|---|---|---|---|---|
+| Lines of code | | | | | |
+| What the framework handles | | | | | |
+| Limits and guardrails | | | | | |
+| Golden-case score | | | | | |
+| Latency / cost per run | | | | | |
 
 ## Notes
 

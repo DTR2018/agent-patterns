@@ -9,9 +9,18 @@ The same eligibility task in three architectures, compared on golden cases, turn
 - `orchestrator/`: a main agent with subagents as tools
 - Subagents keep control; handoffs pass it - note the difference
 
-## Run
+## Layout
 
-See the root README setup. Pattern code coming soon.
+Architecture first, then vendor: `sequential/anthropic/`, `router/openai/` and so on.
+
+## Architecture comparison
+
+| | sequential | router | orchestrator |
+|---|---|---|---|
+| Golden-case score | | | |
+| Turns per case | | | |
+| Latency / cost per run | | | |
+| When to use | | | |
 
 ## Notes
 

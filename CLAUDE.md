@@ -7,7 +7,8 @@ Public repo of small, runnable agent pattern examples. See AGENTS.md for shared 
 - Golden cases: `python 08-evals/check_golden_cases.py`
 
 ## Rules
-- Work only inside the pattern folder named in the task; each folder is self-contained.
+- Work only inside the version folder named in the task (for example `01-single-agent/anthropic/`); each is self-contained.
+- Every version of a pattern must use the same task, `shared/` contracts and data.
 - Contracts are in `shared/contracts.py`. Do not change a schema without updating the golden cases.
 - Use only synthetic data from `shared/data/`.
 - Do not read `.env` or anything under `secrets/`.

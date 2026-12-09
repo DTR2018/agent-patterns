@@ -8,9 +8,9 @@ A Python MCP server (Streamable HTTP) exposing the eligibility tools, tested wit
 - Pin and review servers like any dependency
 - Test valid and invalid inputs in the Inspector
 
-## Run
+## Layout
 
-See the root README setup. Pattern code coming soon.
+Vendor-neutral: one server in `server/`. Each vendor connects to it in [03-mcp-client](../03-mcp-client/).
 
 ## Notes
 

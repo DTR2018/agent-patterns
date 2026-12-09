@@ -3,7 +3,7 @@
 Working examples of AI agent patterns: one agent, tools, MCP, RAG, multi-agent architectures, context engineering and evals.
 Each pattern is small, runnable and built on one synthetic use case, so the patterns can be compared side by side.
 
-Primary implementation: Claude Agent SDK. Some patterns add OpenAI Agents SDK or Google ADK versions in `openai/` or `google/` subfolders.
+Each pattern is built in several versions side by side: `anthropic/` (Claude Agent SDK), `openai/` (OpenAI Agents SDK), `google/` (Google ADK), and vendor-neutral variants such as `pure-python/`, `local-model/` and `from-scratch/`.
 
 ## Use case
 
@@ -24,6 +24,22 @@ A **benefits eligibility assistant** on synthetic data: answer eligibility quest
 
 Shared synthetic data and contracts live in [shared/](shared/).
 
+## Layout
+
+```
+01-single-agent/
+  README.md      the pattern and a comparison table across versions
+  anthropic/     Claude Agent SDK
+  openai/        OpenAI Agents SDK
+  google/        Google ADK
+  pure-python/   no framework
+  local-model/   local model
+```
+
+- Pattern first, then version. Every version uses the same task, `shared/` contracts and data, so results compare.
+- `04-mcp-server` and `08-evals` are vendor-neutral; `06-multi-agent` is architecture first, then vendor.
+- Build order: Anthropic first, then OpenAI, then Google.
+
 ## Principles
 
 - Start with the simplest option that passes the golden cases; add complexity only when the evals show it is needed.
@@ -33,10 +49,10 @@ Shared synthetic data and contracts live in [shared/](shared/).
 
 ## Setup
 
-Each folder is self-contained with its own `requirements.txt` and `.env.example`.
+Each version folder is self-contained with its own `requirements.txt` and `.env`.
 
 ```bash
-cd 01-single-agent
+cd 01-single-agent/anthropic
 python -m venv .venv
 source .venv/bin/activate        # Windows Git Bash: source .venv/Scripts/activate
 pip install -r requirements.txt
