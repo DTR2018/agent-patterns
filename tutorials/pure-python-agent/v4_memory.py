@@ -1,14 +1,21 @@
+import json
 import sys
+from pathlib import Path
+
+from dotenv import dotenv_values
+from openai import OpenAI
 
 sys.stdout.reconfigure(encoding="utf-8")  # so emoji don't crash the Windows console
 
-import json
-from pathlib import Path
+# Load OpenAI API key and model from .env file
+config = dotenv_values(Path(__file__).with_name(".env"), interpolate=False)
+api_key = config.get("OPENAI_API_KEY")
+MODEL = config.get("OPENAI_MODEL")
+if not api_key or not MODEL:
+    sys.exit("Set OPENAI_API_KEY and OPENAI_MODEL in the .env beside this script.")
 
-from openai import OpenAI
-
-client = OpenAI(base_url="http://localhost:11434/v1", api_key="ollama")
-MODEL = "qwen3.5:4b"
+# Initialize OpenAI client
+client = OpenAI(api_key=api_key, base_url="https://api.openai.com/v1")
 
 WORKSPACE = Path(__file__).parent / "workspace"
 MEMORY_FILE = Path(__file__).parent / "memory.md"
@@ -45,38 +52,42 @@ TOOLS = {"list_files": list_files, "read_file": read_file, "save_memory": save_m
 TOOL_SCHEMAS = [
     {
         "type": "function",
-        "function": {
-            "name": "list_files",
-            "description": "List the files in the user's workspace folder.",
-            "parameters": {"type": "object", "properties": {}},
+        "name": "list_files",
+        "description": "List the files in the user's workspace folder.",
+        "strict": True,
+        "parameters": {
+            "type": "object",
+            "properties": {},
+            "required": [],
+            "additionalProperties": False,
         },
     },
     {
         "type": "function",
-        "function": {
-            "name": "read_file",
-            "description": "Read one file from the user's workspace folder.",
-            "parameters": {
-                "type": "object",
-                "properties": {"filename": {"type": "string"}},
-                "required": ["filename"],
-            },
+        "name": "read_file",
+        "description": "Read one file from the user's workspace folder.",
+        "strict": True,
+        "parameters": {
+            "type": "object",
+            "properties": {"filename": {"type": "string"}},
+            "required": ["filename"],
+            "additionalProperties": False,
         },
     },
     {
         "type": "function",
-        "function": {
-            "name": "save_memory",
-            "description": (
-                "Save one short fact about the user to long-term memory. "
-                "Use whenever you learn something worth remembering: their "
-                "name, preferences, projects, recurring tasks."
-            ),
-            "parameters": {
-                "type": "object",
-                "properties": {"fact": {"type": "string"}},
-                "required": ["fact"],
-            },
+        "name": "save_memory",
+        "description": (
+            "Save one short fact about the user to long-term memory. "
+            "Use whenever you learn something worth remembering: their "
+            "name, preferences, projects, recurring tasks."
+        ),
+        "strict": True,
+        "parameters": {
+            "type": "object",
+            "properties": {"fact": {"type": "string"}},
+            "required": ["fact"],
+            "additionalProperties": False,
         },
     },
 ]
@@ -90,35 +101,39 @@ Here is what you remember about the user from previous sessions:
 When you learn a new lasting fact about the user, save it with save_memory."""
 
 
-def run_agent(messages: list) -> str:
+def run_agent(input_items: list) -> str:
     while True:
-        response = client.chat.completions.create(
-            model=MODEL, messages=messages, tools=TOOL_SCHEMAS
+        response = client.responses.create(
+            model=MODEL, input=input_items, tools=TOOL_SCHEMAS
         )
-        message = response.choices[0].message
-        if not message.tool_calls:
-            messages.append({"role": "assistant", "content": message.content})
-            return message.content or ""
 
-        messages.append(message)
-        for call in message.tool_calls:
-            args = json.loads(call.function.arguments or "{}")
-            print(f"  [tool] {call.function.name}({args})")
-            result = TOOLS[call.function.name](**args)
-            messages.append(
-                {"role": "tool", "tool_call_id": call.id, "content": result}
+        calls = [item for item in response.output if item.type == "function_call"]
+        if not calls:
+            return response.output_text or ""
+
+        # Carry forward the function calls and any reasoning items.
+        input_items.extend(response.output)
+        for call in calls:
+            args = json.loads(call.arguments)
+            print(f"  [tool] {call.name}({args})")
+            result = TOOLS[call.name](**args)
+            input_items.append(
+                {
+                    "type": "function_call_output",
+                    "call_id": call.call_id,
+                    "output": result,
+                }
             )
-
 
 if __name__ == "__main__":
     # Conversation history persists across turns now, too.
-    messages = [
+    input_items = [
         {"role": "system", "content": SYSTEM_PROMPT.format(memory=load_memory())}
     ]
     print(f"v4 assistant ({MODEL}) - memory loaded - ctrl+c to quit")
     try:
         while True:
-            messages.append({"role": "user", "content": input("\nyou: ")})
-            print("\nassistant:", run_agent(messages))
+            input_items.append({"role": "user", "content": input("\nyou: ")})
+            print("\nassistant:", run_agent(input_items))
     except (EOFError, KeyboardInterrupt):
         print("\nbye!")

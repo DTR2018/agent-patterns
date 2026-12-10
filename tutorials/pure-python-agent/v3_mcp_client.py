@@ -1,18 +1,25 @@
-import sys
-
-sys.stdout.reconfigure(encoding="utf-8")  # so emoji don't crash the Windows console
-
 import asyncio
 import json
+import sys
 from contextlib import AsyncExitStack
 from pathlib import Path
 
+from dotenv import dotenv_values
 from mcp import ClientSession, StdioServerParameters
 from mcp.client.stdio import stdio_client
 from openai import AsyncOpenAI
 
-client = AsyncOpenAI(base_url="http://localhost:11434/v1", api_key="ollama")
-MODEL = "qwen3.5:4b"
+sys.stdout.reconfigure(encoding="utf-8")  # so emoji don't crash the Windows console
+
+# Load OpenAI API key and model from .env file
+config = dotenv_values(Path(__file__).with_name(".env"), interpolate=False)
+api_key = config.get("OPENAI_API_KEY")
+MODEL = config.get("OPENAI_MODEL")
+if not api_key or not MODEL:
+    sys.exit("Set OPENAI_API_KEY and OPENAI_MODEL in the .env beside this script.")
+
+# Initialize OpenAI client
+client = AsyncOpenAI(api_key=api_key, base_url="https://api.openai.com/v1")
 
 WORKSPACE = Path(__file__).parent / "workspace"
 
@@ -22,9 +29,7 @@ MCP_SERVERS = {
     "fetch": StdioServerParameters(command="uvx", args=["mcp-server-fetch"]),
 }
 
-
 # --- our own local tools, unchanged from v2 ---------------------------------
-
 def list_files() -> str:
     return "\n".join(p.name for p in WORKSPACE.iterdir()) or "(empty)"
 
@@ -33,38 +38,38 @@ def read_file(filename: str) -> str:
     path = WORKSPACE / filename
     return path.read_text(encoding="utf-8") if path.is_file() else f"error: no {filename}"
 
-
 LOCAL_TOOLS = {"list_files": list_files, "read_file": read_file}
 
 TOOL_SCHEMAS = [
     {
         "type": "function",
-        "function": {
-            "name": "list_files",
-            "description": "List the files in the user's workspace folder.",
-            "parameters": {"type": "object", "properties": {}},
+        "name": "list_files",
+        "description": "List the files in the user's workspace folder.",
+        "strict": True,
+        "parameters": {
+            "type": "object",
+            "properties": {},
+            "required": [],
+            "additionalProperties": False,
         },
     },
     {
         "type": "function",
-        "function": {
-            "name": "read_file",
-            "description": "Read one file from the user's workspace folder.",
-            "parameters": {
-                "type": "object",
-                "properties": {"filename": {"type": "string"}},
-                "required": ["filename"],
-            },
+        "name": "read_file",
+        "description": "Read one file from the user's workspace folder.",
+        "strict": True,
+        "parameters": {
+            "type": "object",
+            "properties": {"filename": {"type": "string"}},
+            "required": ["filename"],
+            "additionalProperties": False,
         },
     },
 ]
 
-
 # --- NEW: the MCP component -------------------------------------------------
-
 # which MCP server owns each remote tool (tool name -> live session)
 mcp_sessions: dict[str, ClientSession] = {}
-
 
 async def connect_mcp(stack: AsyncExitStack):
     """Launch each MCP server and merge its tools into TOOL_SCHEMAS."""
@@ -79,11 +84,10 @@ async def connect_mcp(stack: AsyncExitStack):
             TOOL_SCHEMAS.append(
                 {
                     "type": "function",
-                    "function": {
-                        "name": tool.name,
-                        "description": tool.description,
-                        "parameters": tool.input_schema,
-                    },
+                    "name": tool.name,
+                    "description": tool.description or "",
+                    "parameters": tool.input_schema,
+                    "strict": False,
                 }
             )
         print(f"  [mcp] connected '{name}': {[t.name for t in tools]}")
@@ -98,27 +102,33 @@ async def call_tool(name: str, args: dict) -> str:
 
 
 # --- the agent loop, unchanged from v2 (just async now) ---------------------
-
 async def run_agent(user_message: str) -> str:
-    messages = [
+    input_items = [
         {"role": "system", "content": "You are a helpful personal assistant."},
         {"role": "user", "content": user_message},
     ]
-    while True:
-        response = await client.chat.completions.create(
-            model=MODEL, messages=messages, tools=TOOL_SCHEMAS
-        )
-        message = response.choices[0].message
-        if not message.tool_calls:
-            return message.content or ""
 
-        messages.append(message)
-        for call in message.tool_calls:
-            args = json.loads(call.function.arguments or "{}")
-            print(f"  [tool] {call.function.name}({args})")
-            result = await call_tool(call.function.name, args)
-            messages.append(
-                {"role": "tool", "tool_call_id": call.id, "content": result}
+    while True:
+        response = await client.responses.create(
+            model=MODEL, input=input_items, tools=TOOL_SCHEMAS
+        )
+
+        calls = [item for item in response.output if item.type == "function_call"]
+        if not calls:
+            return response.output_text or ""
+
+        # Carry forward the function calls and any reasoning items.
+        input_items.extend(response.output)
+        for call in calls:
+            args = json.loads(call.arguments)
+            print(f"  [tool] {call.name}({args})")
+            result = await call_tool(call.name, args)
+            input_items.append(
+                {
+                    "type": "function_call_output",
+                    "call_id": call.call_id,
+                    "output": result,
+                }
             )
 
 

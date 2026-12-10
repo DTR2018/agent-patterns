@@ -1,22 +1,23 @@
-import sys
-
-sys.stdout.reconfigure(encoding="utf-8")  # so emoji don't crash the Windows console
-
 import asyncio
 import json
 import os
+import sys
 from contextlib import AsyncExitStack
 from pathlib import Path
 
+from dotenv import load_dotenv
 from mcp import ClientSession, StdioServerParameters
 from mcp.client.stdio import stdio_client
 from openai import AsyncOpenAI
 from pydantic import BaseModel
 
+sys.stdout.reconfigure(encoding="utf-8")  # so emoji don't crash the Windows console
+
 ROOT = Path(__file__).parent
 WORKSPACE = ROOT / "workspace"
 MEMORY_FILE = ROOT / "memory.md"
 MCP_CONFIG = ROOT / "mcp_servers.json"
+load_dotenv(ROOT / ".env")
 
 
 # ---------------------------------------------------------------------------
@@ -28,6 +29,7 @@ class ModelConfig(BaseModel):
     base_url: str
     api_key: str = "none"
     model: str
+    use_responses: bool = False
 
 
 MODELS: dict[str, ModelConfig] = {
@@ -44,7 +46,8 @@ MODELS: dict[str, ModelConfig] = {
     "gpt": ModelConfig(
         base_url="https://api.openai.com/v1",
         api_key=os.getenv("OPENAI_API_KEY", ""),
-        model="gpt-5.2",
+        model=os.getenv("OPENAI_MODEL") or "gpt-6.1-sol",
+        use_responses=True,
     ),
     "claude": ModelConfig(
         # Anthropic's OpenAI-compatible endpoint - same client works.
@@ -54,7 +57,7 @@ MODELS: dict[str, ModelConfig] = {
     ),
 }
 
-model_name = "local"  # switch at runtime with /model
+model_name = "gpt" if MODELS["gpt"].api_key else "local"
 
 
 # ---------------------------------------------------------------------------
@@ -101,53 +104,57 @@ LOCAL_TOOLS = {
 TOOL_SCHEMAS = [
     {
         "type": "function",
-        "function": {
-            "name": "list_files",
-            "description": "List the files in the user's workspace folder.",
-            "parameters": {"type": "object", "properties": {}},
+        "name": "list_files",
+        "description": "List the files in the user's workspace folder.",
+        "strict": True,
+        "parameters": {
+            "type": "object",
+            "properties": {},
+            "required": [],
+            "additionalProperties": False,
         },
     },
     {
         "type": "function",
-        "function": {
-            "name": "read_file",
-            "description": "Read one file from the user's workspace folder.",
-            "parameters": {
-                "type": "object",
-                "properties": {"filename": {"type": "string"}},
-                "required": ["filename"],
-            },
+        "name": "read_file",
+        "description": "Read one file from the user's workspace folder.",
+        "strict": True,
+        "parameters": {
+            "type": "object",
+            "properties": {"filename": {"type": "string"}},
+            "required": ["filename"],
+            "additionalProperties": False,
         },
     },
     {
         "type": "function",
-        "function": {
-            "name": "write_file",
-            "description": "Write a file in the user's workspace folder.",
-            "parameters": {
-                "type": "object",
-                "properties": {
-                    "filename": {"type": "string"},
-                    "content": {"type": "string"},
-                },
-                "required": ["filename", "content"],
+        "name": "write_file",
+        "description": "Write a file in the user's workspace folder.",
+        "strict": True,
+        "parameters": {
+            "type": "object",
+            "properties": {
+                "filename": {"type": "string"},
+                "content": {"type": "string"},
             },
+            "required": ["filename", "content"],
+            "additionalProperties": False,
         },
     },
     {
         "type": "function",
-        "function": {
-            "name": "save_memory",
-            "description": (
-                "Save one short fact about the user to long-term memory. "
-                "Use whenever you learn something lasting: their name, "
-                "preferences, projects, recurring tasks."
-            ),
-            "parameters": {
-                "type": "object",
-                "properties": {"fact": {"type": "string"}},
-                "required": ["fact"],
-            },
+        "name": "save_memory",
+        "description": (
+            "Save one short fact about the user to long-term memory. "
+            "Use whenever you learn something lasting: their name, "
+            "preferences, projects, recurring tasks."
+        ),
+        "strict": True,
+        "parameters": {
+            "type": "object",
+            "properties": {"fact": {"type": "string"}},
+            "required": ["fact"],
+            "additionalProperties": False,
         },
     },
 ]
@@ -195,11 +202,10 @@ async def connect_mcp(stack: AsyncExitStack):
             TOOL_SCHEMAS.append(
                 {
                     "type": "function",
-                    "function": {
-                        "name": tool.name,
-                        "description": tool.description,
-                        "parameters": tool.input_schema,
-                    },
+                    "name": tool.name,
+                    "description": tool.description or "",
+                    "parameters": tool.input_schema,
+                    "strict": False,
                 }
             )
         print(f"  [mcp] connected '{name}': {[t.name for t in tools]}")
@@ -215,29 +221,71 @@ async def call_tool(name: str, args: dict) -> str:
 
 
 # ---------------------------------------------------------------------------
-# The agent loop (unchanged since v2)
+# Agent loops for the two API formats
 # ---------------------------------------------------------------------------
 
 async def run_agent(user_message: str) -> str:
     cfg = MODELS[model_name]
-    client = AsyncOpenAI(base_url=cfg.base_url, api_key=cfg.api_key)
+    if not cfg.api_key:
+        return f"Set the API key for '{model_name}' in .env before using it."
 
-    messages.append({"role": "user", "content": user_message})
+    user_item = {"role": "user", "content": user_message}
+    turn = [*messages, user_item]
+    async with AsyncOpenAI(base_url=cfg.base_url, api_key=cfg.api_key) as client:
+        if cfg.use_responses:
+            answer = await run_responses(client, cfg.model, turn)
+        else:
+            answer = await run_chat_completions(client, cfg.model, turn)
+
+    messages.extend([user_item, {"role": "assistant", "content": answer}])
+    return answer
+
+
+async def run_responses(client: AsyncOpenAI, model: str, turn: list) -> str:
+    while True:
+        response = await client.responses.create(
+            model=model, input=turn, tools=TOOL_SCHEMAS
+        )
+        calls = [item for item in response.output if item.type == "function_call"]
+        if not calls:
+            return response.output_text
+
+        turn.extend(response.output)
+        for call in calls:
+            args = json.loads(call.arguments)
+            print(f"  [tool] {call.name}({args})")
+            result = await call_tool(call.name, args)
+            turn.append(
+                {"type": "function_call_output", "call_id": call.call_id, "output": result}
+            )
+
+
+async def run_chat_completions(client: AsyncOpenAI, model: str, turn: list) -> str:
+    tools = [
+        {
+            "type": "function",
+            "function": {
+                "name": schema["name"],
+                "description": schema["description"],
+                "parameters": schema["parameters"],
+            },
+        }
+        for schema in TOOL_SCHEMAS
+    ]
     while True:
         response = await client.chat.completions.create(
-            model=cfg.model, messages=messages, tools=TOOL_SCHEMAS
+            model=model, messages=turn, tools=tools
         )
         message = response.choices[0].message
         if not message.tool_calls:
-            messages.append({"role": "assistant", "content": message.content})
             return message.content or ""
 
-        messages.append(message)
+        turn.append(message)
         for call in message.tool_calls:
             args = json.loads(call.function.arguments or "{}")
             print(f"  [tool] {call.function.name}({args})")
             result = await call_tool(call.function.name, args)
-            messages.append(
+            turn.append(
                 {"role": "tool", "tool_call_id": call.id, "content": result}
             )
 
@@ -264,9 +312,8 @@ def handle_command(line: str) -> bool:
             print(f"  unknown model '{arg}' - try /models")
     elif cmd == "/tools":
         for schema in TOOL_SCHEMAS:
-            fn = schema["function"]
-            origin = "local" if fn["name"] in LOCAL_TOOLS else "mcp"
-            print(f"  [{origin}] {fn['name']}: {fn['description'][:60]}")
+            origin = "local" if schema["name"] in LOCAL_TOOLS else "mcp"
+            print(f"  [{origin}] {schema['name']}: {schema['description'][:60]}")
     elif cmd == "/memory":
         print(load_memory())
     elif cmd == "/quit":

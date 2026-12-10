@@ -7,8 +7,6 @@ from openai import OpenAI
 
 sys.stdout.reconfigure(encoding="utf-8")  # so emoji don't crash the Windows console
 
-# This file only executes one loop of chat with the assistant, but it uses the new Responses API with tool calls.#
-
 # Load OpenAI API key and model from .env file
 config = dotenv_values(Path(__file__).with_name(".env"), interpolate=False)
 api_key = config.get("OPENAI_API_KEY")
