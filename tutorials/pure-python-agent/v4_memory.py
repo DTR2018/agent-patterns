@@ -1,3 +1,13 @@
+# v4 - memory.
+# Two kinds of memory are added:
+#   - short-term: the conversation history now persists across questions
+#     (input_items is created once in the main block, not per question)
+#   - long-term: facts saved to memory.md survive restarts. The file is read
+#     into the system prompt at startup, and the model adds to it with the
+#     save_memory tool.
+# Memory here is just text in the prompt; there is no database or search.
+# MCP is left out to keep this step small; v5 puts everything together.
+
 import json
 import sys
 from pathlib import Path
@@ -22,6 +32,8 @@ MEMORY_FILE = Path(__file__).parent / "memory.md"
 
 
 # --- memory: a markdown file, that's it -------------------------------------
+# memory.md is gitignored because it holds facts about the user. Everything
+# in it is sent to the model with every request.
 
 def load_memory() -> str:
     if MEMORY_FILE.is_file():
@@ -93,6 +105,10 @@ TOOL_SCHEMAS = [
 ]
 
 
+# memory.md is pasted into the system prompt once, at startup. Facts saved
+# during this session go to the file, but they won't appear in the prompt
+# until the next run (the model still sees them in this conversation, as its
+# own save_memory calls).
 SYSTEM_PROMPT = """You are a helpful personal assistant.
 
 Here is what you remember about the user from previous sessions:
@@ -101,6 +117,8 @@ Here is what you remember about the user from previous sessions:
 When you learn a new lasting fact about the user, save it with save_memory."""
 
 
+# run_agent now takes the shared history instead of building its own, and
+# adds to it in place, so each question sees the earlier ones.
 def run_agent(input_items: list) -> str:
     while True:
         response = client.responses.create(
@@ -128,7 +146,9 @@ def run_agent(input_items: list) -> str:
             )
 
 if __name__ == "__main__":
-    # Conversation history persists across turns now, too.
+    # Created once, so the history persists across questions. The system prompt
+    # is built here, with whatever memory.md held at startup. The history grows
+    # without limit; long sessions would need trimming or summarizing.
     input_items = [
         {"role": "system", "content": SYSTEM_PROMPT.format(memory=load_memory())}
     ]

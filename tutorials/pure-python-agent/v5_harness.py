@@ -1,3 +1,10 @@
+# v5 - the harness: everything from v1-v4 in one program.
+#   Pillar 1: MCP tools from the servers listed in mcp_servers.json
+#   Pillar 2: long-term memory (memory.md plus save_memory)
+#   Pillar 3: a model registry, switchable mid-conversation with /model
+# Plus slash commands (/models, /tools, /memory, /quit), handled by our code,
+# not the model. The same tools, memory and conversation work with any model.
+
 import asyncio
 import json
 import os
@@ -17,6 +24,8 @@ ROOT = Path(__file__).parent
 WORKSPACE = ROOT / "workspace"
 MEMORY_FILE = ROOT / "memory.md"
 MCP_CONFIG = ROOT / "mcp_servers.json"
+# Unlike v0-v4, v5 uses load_dotenv, which copies .env into os.environ for
+# this process only (nothing is set permanently).
 load_dotenv(ROOT / ".env")
 
 
@@ -27,6 +36,8 @@ load_dotenv(ROOT / ".env")
 # API those endpoints support.
 # ---------------------------------------------------------------------------
 
+# Pydantic validates each entry: base_url and model are required strings.
+# use_responses picks which API format run_agent uses for the model.
 class ModelConfig(BaseModel):
     base_url: str
     api_key: str = "none"
@@ -59,6 +70,8 @@ MODELS: dict[str, ModelConfig] = {
     ),
 }
 
+# Start on GPT when an OpenAI key is set, otherwise on the free local model.
+# /model changes this global at runtime.
 model_name = "gpt" if MODELS["gpt"].api_key else "local"
 
 
@@ -162,6 +175,9 @@ TOOL_SCHEMAS = [
 ]
 
 
+# The system prompt says what the tools are for and tells the model to use
+# them. Without that last instruction, models sometimes claim they can't see
+# the user's files.
 SYSTEM_PROMPT = """You are a helpful personal assistant running inside a \
 custom harness. Be concise.
 
@@ -188,6 +204,9 @@ mcp_sessions: dict[str, ClientSession] = {}  # tool name -> its server session
 
 async def connect_mcp(stack: AsyncExitStack):
     """Launch every server in mcp_servers.json and merge in its tools."""
+    # Servers come from mcp_servers.json instead of being hard-coded, in the
+    # "mcpServers" format other MCP clients use. A server that fails to start is
+    # skipped, so one bad entry doesn't stop the harness.
     config = json.loads(MCP_CONFIG.read_text(encoding="utf-8"))
     for name, spec in config["mcpServers"].items():
         params = StdioServerParameters(command=spec["command"], args=spec["args"])
@@ -217,6 +236,8 @@ async def connect_mcp(stack: AsyncExitStack):
 
 
 async def call_tool(name: str, args: dict) -> str:
+    # Local tools run directly; MCP tools go to the server that owns them. An
+    # unknown name returns an error string the model can read.
     if name in LOCAL_TOOLS:
         return LOCAL_TOOLS[name](**args)
     if name in mcp_sessions:
@@ -234,8 +255,13 @@ async def run_agent(user_message: str) -> str:
     if not cfg.api_key:
         return f"Set the API key for '{model_name}' in .env before using it."
 
+    # turn is a copy of the history plus the new question. Tool calls and results
+    # are added to turn only, in whichever format this model's API uses. When the
+    # turn ends, only the question and the final answer are saved to messages, so
+    # the shared history is plain text that every model and API can read.
     user_item = {"role": "user", "content": user_message}
     turn = [*messages, user_item]
+    # A new client for each question, pointed at the current model's endpoint.
     async with AsyncOpenAI(base_url=cfg.base_url, api_key=cfg.api_key) as client:
         if cfg.use_responses:
             answer = await run_responses(client, cfg.model, turn)
@@ -246,6 +272,7 @@ async def run_agent(user_message: str) -> str:
     return answer
 
 
+# The v2 agent loop, Responses API version (used for "gpt").
 async def run_responses(client: AsyncOpenAI, model: str, turn: list) -> str:
     while True:
         response = await client.responses.create(
@@ -265,7 +292,12 @@ async def run_responses(client: AsyncOpenAI, model: str, turn: list) -> str:
             )
 
 
+# The same loop, Chat Completions version (used for Ollama and Claude). The
+# differences: tool schemas are nested under "function", tool calls are on
+# message.tool_calls, and results go back as role "tool" messages.
 async def run_chat_completions(client: AsyncOpenAI, model: str, turn: list) -> str:
+    # Convert our Responses-style schemas to the Chat Completions format ("strict"
+    # is left out here).
     tools = [
         {
             "type": "function",
@@ -299,6 +331,9 @@ async def run_chat_completions(client: AsyncOpenAI, model: str, turn: list) -> s
 # Slash commands
 # ---------------------------------------------------------------------------
 
+# Lines starting with "/" are handled by the harness and never sent to the
+# model. That's how you switch models or inspect tools without spending
+# tokens.
 def handle_command(line: str) -> bool:
     """Returns True if the line was a command."""
     global model_name
@@ -340,6 +375,8 @@ async def main():
         print("type /models, /model <name>, /tools, /memory, or just talk\n")
         try:
             while True:
+                # input() runs in a thread so the MCP connections stay alive while we wait.
+                # Commands are handled here; everything else goes to the agent.
                 line = (await asyncio.to_thread(input, "you: ")).strip()
                 if not line or handle_command(line):
                     continue
