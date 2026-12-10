@@ -8,35 +8,31 @@ ONE-LINE SUMMARY OF WHAT THIS TUTORIAL BUILDS.
 |---|---|---|---|
 | 0 | `v0_....py` | | |
 
-## Setup (uv)
-
+### Setup (uv)
 Run these from this folder. The `uv` commands are the same in PowerShell, Git Bash and Command Prompt.
-
 ```bash
 cd tutorials/python-agents-3ways
 ```
 
 ### First time only: create the project
-
 ```bash
-uv init --bare --name python-agents-3ways  # creates pyproject.toml only
-uv add openai python-dotenv       # creates .venv and uv.lock
+uv init --bare --name python-agents-3ways
 ```
 
+### Install the packages
 Add other packages as the video needs them, for example `uv add pydantic` or `uv add mcp`.
+```bash
+uv add openai python-dotenv
+uv sync
+```
 
 ### Create your .env (never commit it)
-
 Copy the template, then set `OPENAI_API_KEY` and `OPENAI_MODEL` in `.env`. Use the command for your shell:
-
-| Shell | Command |
-|---|---|
-| PowerShell | `Copy-Item .env.example .env` |
-| Git Bash | `cp .env.example .env` |
-| Command Prompt | `copy .env.example .env` |
+```bash
+cp .env.example .env
+```
 
 ### Run a step
-
 ```bash
 uv run python v0_....py
 ```

@@ -1,6 +1,7 @@
 # Pure-Python agent for beginners
 
-Based on Tech With Tim, "VIDEO TITLE": VIDEO URL
+Based on Tech With Tim, Building AI Agents in Pure Python - Beginner Course: 
+https://www.youtube.com/watch?v=c9AnqCeyxbI
 
 ONE-LINE SUMMARY OF WHAT THIS TUTORIAL BUILDS.
 
@@ -8,36 +9,31 @@ ONE-LINE SUMMARY OF WHAT THIS TUTORIAL BUILDS.
 |---|---|---|---|
 | 0 | `v0_....py` | | |
 
-## Setup (uv)
-
+### Setup (uv)
 Run these from this folder. The `uv` commands are the same in PowerShell, Git Bash and Command Prompt.
-
 ```bash
 cd tutorials/pure-python-beginner-agent
 ```
 
-### Install the packages
-
-The project is already set up (`pyproject.toml` and `uv.lock` are committed), so just run:
-
+### First time only: create the project
 ```bash
+uv init --bare --name pure-python-beginner-agent
+```
+
+### Install the packages
+Add other packages as the video needs them, for example `uv add pydantic` or `uv add mcp`.
+```bash
+uv add openai python-dotenv
 uv sync
 ```
 
-Add packages as the video needs them, for example `uv add pydantic` or `uv add mcp`.
-
 ### Create your .env (never commit it)
-
 Copy the template, then set `OPENAI_API_KEY` and `OPENAI_MODEL` in `.env`. Use the command for your shell:
-
-| Shell | Command |
-|---|---|
-| PowerShell | `Copy-Item .env.example .env` |
-| Git Bash | `cp .env.example .env` |
-| Command Prompt | `copy .env.example .env` |
+```bash
+cp .env.example .env
+```
 
 ### Run a step
-
 ```bash
 uv run python v0_....py
 ```
