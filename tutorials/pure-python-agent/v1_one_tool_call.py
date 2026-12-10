@@ -7,7 +7,8 @@ from openai import OpenAI
 
 sys.stdout.reconfigure(encoding="utf-8")  # so emoji don't crash the Windows console
 
-# This file only executes one loop of chat with the assistant, but it uses the new Responses API with tool calls.#
+# Step 1: the model may call tools once; the results go back for one final
+# answer. There is no loop yet (that comes in v2).
 
 # Load OpenAI API key and model from .env file
 config = dotenv_values(Path(__file__).with_name(".env"), interpolate=False)
@@ -64,7 +65,7 @@ TOOL_SCHEMAS = [
     },
 ]
 
-# --- the main chat loop - Updated to use the new Responses API with tool calls ----------------------
+# --- one tool round, then a final answer (tool_choice="none" stops more calls) ---
 def chat(user_message: str) -> str:
     input_items = [
         {"role": "system", "content": "You are a helpful personal assistant."},
@@ -96,7 +97,7 @@ def chat(user_message: str) -> str:
 
 
 if __name__ == "__main__":
-    print(f"tool assistant ({MODEL}) - ctrl+c to quit")
+    print(f"v1 assistant ({MODEL}) - ctrl+c to quit")
     try:
         while True:
             question = input("\nyou: ")

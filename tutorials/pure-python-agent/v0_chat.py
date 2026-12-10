@@ -21,7 +21,7 @@ def chat(user_message: str) -> str:
     response = client.chat.completions.create(
         model=MODEL,
         messages=[
-            {"role": "developer", "content": "You are a helpful personal assistant."},
+            {"role": "system", "content": "You are a helpful personal assistant."},
             {"role": "user", "content": user_message},
         ],
     )

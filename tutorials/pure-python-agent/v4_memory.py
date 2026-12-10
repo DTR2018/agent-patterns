@@ -109,6 +109,8 @@ def run_agent(input_items: list) -> str:
 
         calls = [item for item in response.output if item.type == "function_call"]
         if not calls:
+            # Keep the answer in the history so the next turn can see it.
+            input_items.extend(response.output)
             return response.output_text or ""
 
         # Carry forward the function calls and any reasoning items.

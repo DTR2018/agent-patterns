@@ -29,7 +29,7 @@ MCP_SERVERS = {
     "fetch": StdioServerParameters(command="uvx", args=["mcp-server-fetch"]),
 }
 
-# --- our own local tools, unchanged from v2 ---------------------------------
+# --- our own local tools: list and read from v2 (write_file left out) -------
 def list_files() -> str:
     return "\n".join(p.name for p in WORKSPACE.iterdir()) or "(empty)"
 
@@ -87,6 +87,8 @@ async def connect_mcp(stack: AsyncExitStack):
                     "name": tool.name,
                     "description": tool.description or "",
                     "parameters": tool.input_schema,
+                    # MCP servers write their own schemas, which usually don't meet
+                    # strict mode's rules (every property required, no extra keys).
                     "strict": False,
                 }
             )

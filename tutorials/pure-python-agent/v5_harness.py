@@ -21,8 +21,10 @@ load_dotenv(ROOT / ".env")
 
 
 # ---------------------------------------------------------------------------
-# Pillar 3: the model registry. Every entry is just an OpenAI-compatible
-# endpoint. Cloud or local, frontier or free - same client, same harness.
+# Pillar 3: the model registry. Every entry is an OpenAI-compatible endpoint
+# reached with the same client. "gpt" uses the Responses API; "local" (Ollama)
+# and "claude" (Anthropic's compatible endpoint) use Chat Completions, the only
+# API those endpoints support.
 # ---------------------------------------------------------------------------
 
 class ModelConfig(BaseModel):
@@ -53,7 +55,7 @@ MODELS: dict[str, ModelConfig] = {
         # Anthropic's OpenAI-compatible endpoint - same client works.
         base_url="https://api.anthropic.com/v1/",
         api_key=os.getenv("ANTHROPIC_API_KEY", ""),
-        model="claude-sonnet-5",
+        model=os.getenv("ANTHROPIC_MODEL") or "claude-sonnet-5-5",
     ),
 }
 
@@ -172,7 +174,8 @@ Here is what you remember about the user from previous sessions:
 
 When you learn a new lasting fact about the user, save it with save_memory."""
 
-# the running conversation - shared by every model we switch to
+# the running conversation - shared by every model we switch to. It keeps only
+# user and assistant text, so tool items never cross between the two API formats.
 messages = [{"role": "system", "content": SYSTEM_PROMPT.format(memory=load_memory())}]
 
 
@@ -205,6 +208,8 @@ async def connect_mcp(stack: AsyncExitStack):
                     "name": tool.name,
                     "description": tool.description or "",
                     "parameters": tool.input_schema,
+                    # MCP servers write their own schemas, which usually don't meet
+                    # strict mode's rules (every property required, no extra keys).
                     "strict": False,
                 }
             )

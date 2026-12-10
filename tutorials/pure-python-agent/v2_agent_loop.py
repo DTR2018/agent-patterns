@@ -83,8 +83,8 @@ TOOL_SCHEMAS = [
     },
 ]
 
-# --- the main chat loop - Updated to use the new Responses API with tool calls ----------------------
-# --- agentic loop that can call tools and reason about the results
+# --- the agent loop: call the model, run the tools it asks for, repeat ------
+# --- until it answers without a tool call (no max-turns cap in this demo) ---
 def run_agent(user_message: str) -> str:
     input_items = [
         {"role": "system", "content": "You are a helpful personal assistant."},
@@ -115,7 +115,7 @@ def run_agent(user_message: str) -> str:
             )
 
 if __name__ == "__main__":
-    print(f"tool-harness-loop assistant ({MODEL}) - ctrl+c to quit")
+    print(f"v2 agent ({MODEL}) - ctrl+c to quit")
     try:
         while True:
             question = input("\nyou: ")
