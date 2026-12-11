@@ -1,50 +1,28 @@
 # Python agents three ways
 
-Based on Tech With Tim, "VIDEO TITLE": VIDEO URL
+Based on Tech With Tim, How to Build AI Agents in Python - 3 Ways:
+https://www.youtube.com/watch?v=-RTgK6qX6A8
 
-ONE-LINE SUMMARY OF WHAT THIS TUTORIAL BUILDS.
+The same coding agent built with three frameworks. Each folder is a self-contained uv project with its own `pyproject.toml`, `uv.lock`, `.env` and README.
 
-| Step | File | Adds | Pattern |
-|---|---|---|---|
-| 0 | `v0_....py` | | |
+| Folder | Framework | Status |
+|---|---|---|
+| [`1_crewai`](1_crewai/) | CrewAI | Done: single agent and a two-agent crew |
+| `2_openai` | OpenAI | Not started |
+| `3_langgraph` | LangGraph | Not started |
 
-### Setup (uv)
-Run these from this folder. The `uv` commands are the same in PowerShell, Git Bash and Command Prompt.
+## Setup
+
+Work inside one folder at a time; see its README. In short:
+
 ```bash
-cd tutorials/python-agents-3ways
-```
-
-### First time only: create the project
-```bash
-uv init --bare --name python-agents-3ways
-```
-
-### Install the packages
-Add other packages as the video needs them, for example `uv add pydantic` or `uv add mcp`.
-```bash
-uv add openai python-dotenv
+cd tutorials/python-agents-3ways/1_crewai
 uv sync
-```
-
-### Create your .env (never commit it)
-Copy the template, then set `OPENAI_API_KEY` and `OPENAI_MODEL` in `.env`. Use the command for your shell:
-```bash
-cp .env.example .env
-```
-
-### Run a step
-```bash
-uv run python v0_....py
+cp .env.example .env   # then fill in your key and model
+uv run python agent.py
 ```
 
 ## Notes
 
-- No `uv venv` or activation step: `uv add`, `uv sync` and `uv run` create and use `.venv` in this folder.
 - Python 3.12 comes from the repo's `.python-version`.
 - Commit `pyproject.toml` and `uv.lock`. `.venv` and `.env` stay out of Git.
-- On another machine, or after a `git pull` that changes `uv.lock`, run `uv sync`.
-- If the video has a `requirements.txt`, `uv add -r requirements.txt` adds everything in it.
-
-## Changes from the original
-
-- 
