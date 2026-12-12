@@ -71,6 +71,26 @@ uv run pytest -q
 
 Each version's README lists the one-time commands that create its project. Commit `pyproject.toml` and `uv.lock`; never commit `.venv` or `.env`.
 
+### One environment per project
+
+Every folder with a `pyproject.toml` has its own `.venv`, at whatever depth it sits (for example `tutorials/python-agents-3ways/3_langgraph`).
+
+**Running code.** Use `uv run` from the project folder. It uses the `.venv` beside the nearest `pyproject.toml` and ignores any other activated environment; if one is active, it warns that `VIRTUAL_ENV` doesn't match. Run `deactivate` or open a new terminal to clear the warning. Avoid plain `python` and `pip`: they use whichever environment is active, which may belong to another project.
+
+**VS Code.** VS Code uses a project's `.venv` only if the folder is listed under `python-envs.pythonProjects` in [.vscode/settings.json](.vscode/settings.json) (read by the Python Environments extension). That file is committed. After creating or removing a project, regenerate the list from the repo root:
+
+```bash
+uv run --no-project python scripts/sync_vscode_projects.py
+```
+
+The script finds every folder with a `pyproject.toml` (skipping `.venv`, `node_modules` and hidden folders), adds new projects, removes deleted ones and keeps any other settings in the file. Then in VS Code:
+
+1. Run **Developer: Reload Window** (`Ctrl+Shift+P`).
+2. Open the **Python** view in the sidebar. Each project appears under **Projects**; if one shows the wrong environment, select its `.venv` once.
+3. "Import could not be resolved" warnings from Pylance usually mean the file's project isn't listed, or its `.venv` hasn't been created yet: run `uv sync` in that folder.
+
+Keep `.vscode/settings.json` free of comments and trailing commas. VS Code accepts them, but the script reads the file as plain JSON and stops with a message rather than overwrite it.
+
 ```python
 from agent_shared.contracts import ApplicantCase, Determination, Failure
 from agent_shared import DATA_DIR

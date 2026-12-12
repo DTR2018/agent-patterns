@@ -9,3 +9,7 @@ dependencies = [
     "pydantic>=2.14.4",
     "python-dotenv>=1.2.4",
 ]
+
+[tool.ruff.lint.isort]
+# agent.py in this folder is our own module; keep 'import agent' with the local imports.
+known-first-party = ["agent"]
