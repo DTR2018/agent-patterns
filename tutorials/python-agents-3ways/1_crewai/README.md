@@ -16,6 +16,7 @@ Run these from this folder. The `uv` commands are the same in PowerShell, Git Ba
 
 ```bash
 cd tutorials/python-agents-3ways/1_crewai
+uv init --bare --name 1_crewai
 uv sync
 ```
 

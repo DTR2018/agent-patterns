@@ -2,4 +2,11 @@
 name = "2-openai"
 version = "0.1.0"
 requires-python = ">=3.12"
-dependencies = []
+dependencies = [
+    "openai-agents>=0.27.0",
+    "python-dotenv>=1.2.4",
+]
+
+[tool.ruff.lint.isort]
+# agent.py in this folder is our own module, not the third-party 'agents' package.
+known-first-party = ["agent"]
