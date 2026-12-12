@@ -26,6 +26,8 @@ traces/
 Thumbs.db
 .vscode/*
 !.vscode/extensions.json
+# Lists each uv project so VS Code uses its .venv; kept by scripts/sync_vscode_projects.py
+!.vscode/settings.json
 # Build artifacts
 dist/
 *.egg-info/
