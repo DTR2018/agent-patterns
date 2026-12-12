@@ -16,9 +16,12 @@ Run these from this folder. The `uv` commands are the same in PowerShell, Git Ba
 
 ```bash
 cd tutorials/python-agents-3ways/2_openai
+uv init --bare --name 2_openai
 uv add openai-agents python-dotenv
 uv sync
 ```
+
+`uv init` creates `pyproject.toml` and `uv add` records the packages in it and in `uv.lock`. If the folder already has a `pyproject.toml` (for example after cloning this repo), `uv init` stops with an error saying `pyproject.toml` already exists. That is expected: skip it and carry on with `uv add` and `uv sync`.
 
 The SDK is installed as `openai-agents` but imported as `agents`. Don't `uv add agents`: that is an unrelated package.
 

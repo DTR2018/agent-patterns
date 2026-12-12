@@ -17,10 +17,14 @@ Six small steps, each adding one idea to the previous one. No agent framework: t
 
 ```bash
 cd tutorials/pure-python-agent
+uv init --bare --name pure-python-agent
+uv add mcp openai pydantic python-dotenv
 uv sync
 cp .env.example .env        # set OPENAI_API_KEY and OPENAI_MODEL; never commit .env
 uv run python v2_agent_loop.py
 ```
+
+`uv init` creates `pyproject.toml` and `uv add` records the packages in it and in `uv.lock`. If the folder already has a `pyproject.toml` (for example after cloning this repo), `uv init` stops with an error saying `pyproject.toml` already exists. That is expected: skip it and carry on with `uv add` and `uv sync`.
 
 - `OPENAI_MODEL` must support the Responses API.
 - Steps 3 and 5 start MCP servers with `uvx` (`mcp-server-time`, `mcp-server-fetch`).
