@@ -1,0 +1,73 @@
+{
+  "fiscal_year": 2027,
+  "effective_from": "2026-10-01",
+  "effective_to": "2027-09-30",
+  "area": "48 States and D.C. (applies to Utah)",
+  "source": {
+    "memo": "FNA, SNAP - Fiscal Year 2027 Cost-of-Living Adjustments, Aug 21, 2026",
+    "url": "https://www.usda.gov/sites/default/files/guidance-documents/fna.snap-cola2027.pdf"
+  },
+  "gross_income_limit_130pct": {
+    "by_household_size": {
+      "1": 1729,
+      "2": 2345,
+      "3": 2960,
+      "4": 3575,
+      "5": 4191,
+      "6": 4806,
+      "7": 5421,
+      "8": 6037
+    },
+    "each_additional": 616
+  },
+  "net_income_limit_100pct": {
+    "by_household_size": {
+      "1": 1330,
+      "2": 1804,
+      "3": 2277,
+      "4": 2750,
+      "5": 3224,
+      "6": 3697,
+      "7": 4170,
+      "8": 4644
+    },
+    "each_additional": 474
+  },
+  "maximum_allotment": {
+    "by_household_size": {
+      "1": 306,
+      "2": 562,
+      "3": 808,
+      "4": 1023,
+      "5": 1217,
+      "6": 1463,
+      "7": 1616,
+      "8": 1841
+    },
+    "each_additional": 225
+  },
+  "minimum_benefit_1_2_person": 25,
+  "standard_deduction": {
+    "1": 217,
+    "2": 217,
+    "3": 217,
+    "4": 229,
+    "5": 268,
+    "6_or_more": 308
+  },
+  "earned_income_deduction_pct": 20,
+  "medical_expense_threshold": 35,
+  "maximum_excess_shelter_deduction": 769,
+  "homeless_shelter_deduction": 205.66,
+  "asset_limit": {
+    "general": 3000,
+    "elderly_or_disabled_member": 4750
+  },
+  "utah_utility_allowances": {
+    "heating_cooling": 532,
+    "other_utilities": 446,
+    "phone_only": 61,
+    "verified": false,
+    "note": "From secondary sites quoting DWS Eligibility Manual Table 14 (effective Oct 1, 2026). Confirm in the DWS manual."
+  }
+}

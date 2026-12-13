@@ -5,14 +5,14 @@ No framework: the agent loop written by hand, on the OpenAI Responses API. This 
 ## What `agent.py` does
 
 1. Loads one case from `shared/data/cases/` and validates it as an `ApplicantCase`.
-2. Runs the agent loop: the model calls `read_policy` and `check_income_limit`, and our code runs them.
+2. Runs the agent loop: the model calls `read_policy` (the SNAP manual) and `get_standards` (one fiscal year's numbers), and our code runs them.
 3. Validates the final answer as a `Determination`. A bad answer, a missing answer or hitting the turn cap returns a `Failure` with a reason instead.
 
 Limits written by hand here (an SDK would handle some of these for you):
 
 - **Allow-list:** only the two tools in `TOOLS` can run; any other name is blocked and reported to the model.
-- **Turn cap:** `MAX_TURNS = 6` model calls per case.
-- **Rules in code:** the income math (R3) is a tool, not left to the model.
+- **Turn cap:** `MAX_TURNS = 8` model calls per case.
+- **Math by the model (on purpose):** here the model does the SNAP arithmetic itself. `02-tools` moves it into code (`agent_shared.snap`) and compares the scores.
 - **Escalation in code:** `needs_human_review` is forced on for `pending` decisions or confidence below 0.7.
 
 ## Setup (uv)
@@ -29,14 +29,14 @@ Then, from this folder:
 ```bash
 uv sync
 uv run python agent.py          # case C001
-uv run python agent.py C005     # any case in shared/data/cases/
+uv run python agent.py C005     # any case in shared/data/cases/ (C001-C012)
 ```
 
 Tool calls print to stderr as `[turn n] tool(args)`; the result prints as JSON.
 
 ## Status
 
-First version: runs one case at a time. Next: score it against `08-evals/golden/`.
+Runs one case at a time. Next: score it against `08-evals/golden/` once the draft answers in `08-evals/draft-golden/` are reviewed.
 
 ## Notes
 

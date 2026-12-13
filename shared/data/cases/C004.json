@@ -1,1 +1,63 @@
-{"case_id": "C004", "household_size": 4, "monthly_income": 1800, "state": "OR", "notes": ""}
+{
+  "case_id": "C004",
+  "application_date": "2026-10-27",
+  "state": "UT",
+  "county": "Davis",
+  "members": [
+    {
+      "member_id": "M1",
+      "age": 37,
+      "relationship": "self",
+      "disabled": false,
+      "receives_ssi": false,
+      "receives_fep": false,
+      "pregnant": false,
+      "unfit_for_work": false,
+      "veteran": false,
+      "work_hours_per_month": 150.0,
+      "abawd_months_used": 0
+    },
+    {
+      "member_id": "M2",
+      "age": 12,
+      "relationship": "child",
+      "disabled": false,
+      "receives_ssi": false,
+      "receives_fep": false,
+      "pregnant": false,
+      "unfit_for_work": false,
+      "veteran": false,
+      "work_hours_per_month": 0.0,
+      "abawd_months_used": 0
+    }
+  ],
+  "income": [
+    {
+      "member_id": "M1",
+      "kind": "earned",
+      "source": "wages - medical billing",
+      "monthly_amount": 2346.0
+    }
+  ],
+  "resources": [
+    {
+      "kind": "checking",
+      "amount": 420.0
+    }
+  ],
+  "expenses": {
+    "rent_or_mortgage": 1225.0,
+    "property_tax_and_insurance": 0.0,
+    "utilities": "heating_cooling",
+    "dependent_care": 150.0,
+    "child_support_paid": 0.0,
+    "medical_elderly_disabled": 0.0,
+    "homeless": false
+  },
+  "documents_provided": [
+    "proof_of_identity",
+    "proof_of_residency",
+    "proof_of_income"
+  ],
+  "notes": "Single parent with one child. High rent."
+}

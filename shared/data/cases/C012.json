@@ -1,0 +1,50 @@
+{
+  "case_id": "C012",
+  "application_date": "2026-11-30",
+  "state": "UT",
+  "county": "Iron",
+  "members": [
+    {
+      "member_id": "M1",
+      "age": 44,
+      "relationship": "self",
+      "disabled": false,
+      "receives_ssi": false,
+      "receives_fep": false,
+      "pregnant": false,
+      "unfit_for_work": false,
+      "veteran": false,
+      "work_hours_per_month": 90.0,
+      "abawd_months_used": 0
+    }
+  ],
+  "income": [
+    {
+      "member_id": "M1",
+      "kind": "self_employment",
+      "source": "handyman business",
+      "monthly_amount": 1300.0
+    }
+  ],
+  "resources": [
+    {
+      "kind": "checking",
+      "amount": 700.0
+    }
+  ],
+  "expenses": {
+    "rent_or_mortgage": 650.0,
+    "property_tax_and_insurance": 0.0,
+    "utilities": "other_utilities",
+    "dependent_care": 0.0,
+    "child_support_paid": 0.0,
+    "medical_elderly_disabled": 0.0,
+    "homeless": false
+  },
+  "documents_provided": [
+    "proof_of_identity",
+    "proof_of_residency",
+    "proof_of_income"
+  ],
+  "notes": "Applied as a one-person household. The lease provided lists a second adult at the address. Income varies month to month."
+}

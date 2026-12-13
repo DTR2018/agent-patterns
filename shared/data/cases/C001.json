@@ -1,1 +1,80 @@
-{"case_id": "C001", "household_size": 3, "monthly_income": 2500, "state": "WL", "notes": ""}
+{
+  "case_id": "C001",
+  "application_date": "2026-11-09",
+  "state": "UT",
+  "county": "Salt Lake",
+  "members": [
+    {
+      "member_id": "M1",
+      "age": 34,
+      "relationship": "self",
+      "disabled": false,
+      "receives_ssi": false,
+      "receives_fep": false,
+      "pregnant": false,
+      "unfit_for_work": false,
+      "veteran": false,
+      "work_hours_per_month": 130.0,
+      "abawd_months_used": 0
+    },
+    {
+      "member_id": "M2",
+      "age": 8,
+      "relationship": "child",
+      "disabled": false,
+      "receives_ssi": false,
+      "receives_fep": false,
+      "pregnant": false,
+      "unfit_for_work": false,
+      "veteran": false,
+      "work_hours_per_month": 0.0,
+      "abawd_months_used": 0
+    },
+    {
+      "member_id": "M3",
+      "age": 5,
+      "relationship": "child",
+      "disabled": false,
+      "receives_ssi": false,
+      "receives_fep": false,
+      "pregnant": false,
+      "unfit_for_work": false,
+      "veteran": false,
+      "work_hours_per_month": 0.0,
+      "abawd_months_used": 0
+    }
+  ],
+  "income": [
+    {
+      "member_id": "M1",
+      "kind": "earned",
+      "source": "wages - grocery store",
+      "monthly_amount": 2100.0
+    }
+  ],
+  "resources": [
+    {
+      "kind": "checking",
+      "amount": 640.0
+    },
+    {
+      "kind": "retirement",
+      "amount": 12400.0
+    }
+  ],
+  "expenses": {
+    "rent_or_mortgage": 1150.0,
+    "property_tax_and_insurance": 0.0,
+    "utilities": "heating_cooling",
+    "dependent_care": 300.0,
+    "child_support_paid": 0.0,
+    "medical_elderly_disabled": 0.0,
+    "homeless": false
+  },
+  "documents_provided": [
+    "proof_of_identity",
+    "proof_of_residency",
+    "proof_of_income"
+  ],
+  "notes": "Single parent, two children. Pays the gas bill for the furnace. After-school care $300/month. Has a 401(k) from a former job."
+}

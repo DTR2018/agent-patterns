@@ -1,15 +1,15 @@
 """01-single-agent, pure-python: the simplest agent, with no framework.
 
-The model decides an eligibility case for the synthetic Westland program
-(shared/data/policy-manual/). Our code runs the loop, the tools and the checks:
-  - two tools: read_policy and check_income_limit
+The model decides a Utah SNAP application (synthetic case, real FY2025-FY2027
+standards; shared/data/). Our code runs the loop, the tools and the checks:
+  - two tools: read_policy and get_standards
   - an allow-list (only those two can run) and a turn cap
   - the final answer must validate as a Determination; anything else
     becomes a Failure with a reason (fail loudly, never half an answer)
 
 Run from this folder:
     uv run python agent.py          # case C001
-    uv run python agent.py C003     # any case in shared/data/cases/
+    uv run python agent.py C005     # any case in shared/data/cases/
 """
 
 import json
@@ -37,75 +37,58 @@ if not API_KEY or not MODEL:
 
 client = OpenAI(api_key=API_KEY)
 
-MAX_TURNS = 6  # model calls per case; a confused model can't loop forever
+MAX_TURNS = 8  # model calls per case; a confused model can't loop forever
 POLICY_DIR = DATA_DIR / "policy-manual"
 CASES_DIR = DATA_DIR / "cases"
 
 
 # --- tools: plain functions that return a string the model reads -------------
 def read_policy() -> str:
-    """The whole policy manual. It's short, so no search is needed (see 05-rag)."""
-    return (POLICY_DIR / "policy.md").read_text(encoding="utf-8")
+    """The whole policy manual. It fits in the prompt, so no search (see 05-rag)."""
+    return (POLICY_DIR / "snap-policy-manual.md").read_text(encoding="utf-8")
 
 
-def check_income_limit(household_size: int, monthly_income: float) -> str:
-    """Rule R3 done in code, not by the model: math is a job for code."""
-    table = json.loads((POLICY_DIR / "income_limits.json").read_text(encoding="utf-8"))
-    limits = table["limits_by_household_size"]
-    largest = max(int(size) for size in limits)
-    if household_size < 1:
-        return json.dumps({"error": "household_size must be at least 1"})
-    if household_size <= largest:
-        limit = limits[str(household_size)]
-    else:
-        limit = limits[str(largest)] + (household_size - largest) * table["each_additional_person"]
-    margin_pct = round(abs(monthly_income - limit) / limit * 100, 1)
-    return json.dumps(
-        {
-            "rule": table["rule"],
-            "limit": limit,
-            "within_limit": monthly_income <= limit,
-            "within_review_band": margin_pct <= table["review_band_pct"],
-        }
-    )
+def get_standards(fiscal_year: int) -> str:
+    """The income limits, deductions and allotments for one fiscal year."""
+    path = POLICY_DIR / "standards" / f"fy{fiscal_year}.json"
+    if not path.is_file():
+        return json.dumps({"error": f"no standards for FY{fiscal_year}", "available": [2025, 2026, 2027]})
+    return path.read_text(encoding="utf-8")
 
 
 # The allow-list: only functions named here can ever run.
-TOOLS = {"read_policy": read_policy, "check_income_limit": check_income_limit}
+TOOLS = {"read_policy": read_policy, "get_standards": get_standards}
 
 TOOL_SCHEMAS = [
     {
         "type": "function",
         "name": "read_policy",
-        "description": "Read the program's policy manual (rules R1-R6). Read it before deciding.",
+        "description": "Read the SNAP policy manual (sections SNAP-100 to SNAP-900). Read it before deciding.",
         "strict": True,
         "parameters": {"type": "object", "properties": {}, "required": [], "additionalProperties": False},
     },
     {
         "type": "function",
-        "name": "check_income_limit",
+        "name": "get_standards",
         "description": (
-            "Apply rule R3: compare monthly income with the limit for the household size. "
-            "Always use this instead of doing the math yourself. "
-            "Do not call it when income is not reported."
+            "Get the SNAP standards (income limits, deductions, allotments, asset limits, "
+            "Utah utility allowances) for one federal fiscal year. The fiscal year starts "
+            "October 1, so an application dated 2026-11-09 uses FY2027."
         ),
         "strict": True,
         "parameters": {
             "type": "object",
-            "properties": {
-                "household_size": {"type": "integer"},
-                "monthly_income": {"type": "number"},
-            },
-            "required": ["household_size", "monthly_income"],
+            "properties": {"fiscal_year": {"type": "integer"}},
+            "required": ["fiscal_year"],
             "additionalProperties": False,
         },
     },
 ]
 
 # The output contract goes into the prompt as a JSON schema; Pydantic checks it.
-INSTRUCTIONS = f"""You decide eligibility cases for the Westland Household \
-Assistance Program. Use only the policy manual (read it with read_policy) and \
-the case you are given. Use check_income_limit for any income comparison.
+INSTRUCTIONS = f"""You decide Utah SNAP applications. Use only the policy \
+manual (read_policy), the standards for the case's fiscal year (get_standards) \
+and the case you are given. Follow the manual's sections in order and cite them.
 
 When you are done, reply with only a JSON object matching this schema:
 {json.dumps(Determination.model_json_schema())}"""

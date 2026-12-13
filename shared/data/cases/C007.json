@@ -1,0 +1,62 @@
+{
+  "case_id": "C007",
+  "application_date": "2026-11-02",
+  "state": "UT",
+  "county": "Salt Lake",
+  "members": [
+    {
+      "member_id": "M1",
+      "age": 26,
+      "relationship": "self",
+      "disabled": false,
+      "receives_ssi": false,
+      "receives_fep": false,
+      "pregnant": false,
+      "unfit_for_work": false,
+      "veteran": false,
+      "work_hours_per_month": 100.0,
+      "abawd_months_used": 0
+    },
+    {
+      "member_id": "M2",
+      "age": 3,
+      "relationship": "child",
+      "disabled": false,
+      "receives_ssi": false,
+      "receives_fep": false,
+      "pregnant": false,
+      "unfit_for_work": false,
+      "veteran": false,
+      "work_hours_per_month": 0.0,
+      "abawd_months_used": 0
+    }
+  ],
+  "income": [
+    {
+      "member_id": "M1",
+      "kind": "earned",
+      "source": "wages - call center",
+      "monthly_amount": 1600.0
+    }
+  ],
+  "resources": [
+    {
+      "kind": "checking",
+      "amount": 85.0
+    }
+  ],
+  "expenses": {
+    "rent_or_mortgage": 875.0,
+    "property_tax_and_insurance": 0.0,
+    "utilities": "other_utilities",
+    "dependent_care": 400.0,
+    "child_support_paid": 0.0,
+    "medical_elderly_disabled": 0.0,
+    "homeless": false
+  },
+  "documents_provided": [
+    "proof_of_identity",
+    "proof_of_residency"
+  ],
+  "notes": "Started a new job two weeks ago; says she has no pay stubs yet."
+}

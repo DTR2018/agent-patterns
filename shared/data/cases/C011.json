@@ -1,0 +1,42 @@
+{
+  "case_id": "C011",
+  "application_date": "2026-11-16",
+  "state": "UT",
+  "county": "Salt Lake",
+  "members": [
+    {
+      "member_id": "M1",
+      "age": 58,
+      "relationship": "self",
+      "disabled": false,
+      "receives_ssi": false,
+      "receives_fep": false,
+      "pregnant": false,
+      "unfit_for_work": false,
+      "veteran": false,
+      "work_hours_per_month": 0.0,
+      "abawd_months_used": 3
+    }
+  ],
+  "income": [],
+  "resources": [
+    {
+      "kind": "cash",
+      "amount": 40.0
+    }
+  ],
+  "expenses": {
+    "rent_or_mortgage": 700.0,
+    "property_tax_and_insurance": 0.0,
+    "utilities": "none",
+    "dependent_care": 0.0,
+    "child_support_paid": 0.0,
+    "medical_elderly_disabled": 0.0,
+    "homeless": false
+  },
+  "documents_provided": [
+    "proof_of_identity",
+    "proof_of_residency"
+  ],
+  "notes": "Not currently working. Has used 3 months of SNAP in the current 36-month period. No medical condition reported."
+}

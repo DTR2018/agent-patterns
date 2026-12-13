@@ -1,0 +1,50 @@
+{
+  "case_id": "C006",
+  "application_date": "2026-03-16",
+  "state": "UT",
+  "county": "Cache",
+  "members": [
+    {
+      "member_id": "M1",
+      "age": 66,
+      "relationship": "self",
+      "disabled": false,
+      "receives_ssi": false,
+      "receives_fep": false,
+      "pregnant": false,
+      "unfit_for_work": false,
+      "veteran": false,
+      "work_hours_per_month": 0.0,
+      "abawd_months_used": 0
+    }
+  ],
+  "income": [
+    {
+      "member_id": "M1",
+      "kind": "unearned",
+      "source": "social security retirement",
+      "monthly_amount": 1790.0
+    }
+  ],
+  "resources": [
+    {
+      "kind": "savings",
+      "amount": 4600.0
+    }
+  ],
+  "expenses": {
+    "rent_or_mortgage": 860.0,
+    "property_tax_and_insurance": 0.0,
+    "utilities": "none",
+    "dependent_care": 0.0,
+    "child_support_paid": 0.0,
+    "medical_elderly_disabled": 120.0,
+    "homeless": false
+  },
+  "documents_provided": [
+    "proof_of_identity",
+    "proof_of_residency",
+    "proof_of_income"
+  ],
+  "notes": "Retired, lives alone in an apartment with utilities included."
+}
