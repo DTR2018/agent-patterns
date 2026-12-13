@@ -1,6 +1,11 @@
 {
   "python-envs.pythonProjects": [
     {
+      "path": "01-single-agent/pure-python",
+      "envManager": "ms-python.python:venv",
+      "packageManager": "ms-python.python:pip"
+    },
+    {
       "path": "shared",
       "envManager": "ms-python.python:venv",
       "packageManager": "ms-python.python:pip"
