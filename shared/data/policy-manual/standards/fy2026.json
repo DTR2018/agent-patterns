@@ -1,0 +1,73 @@
+{
+  "fiscal_year": 2026,
+  "effective_from": "2025-10-01",
+  "effective_to": "2026-09-30",
+  "area": "48 States and D.C. (applies to Utah)",
+  "source": {
+    "memo": "FNS, SNAP - Fiscal Year 2026 Cost-of-Living Adjustments (Aug 2025) and FY2026 standards tables",
+    "url": "https://fns-prod.azureedge.us/sites/default/files/resource-files/snap-fy26-incomeEligibilityStandards.pdf"
+  },
+  "gross_income_limit_130pct": {
+    "by_household_size": {
+      "1": 1696,
+      "2": 2292,
+      "3": 2888,
+      "4": 3483,
+      "5": 4079,
+      "6": 4675,
+      "7": 5271,
+      "8": 5867
+    },
+    "each_additional": 596
+  },
+  "net_income_limit_100pct": {
+    "by_household_size": {
+      "1": 1305,
+      "2": 1763,
+      "3": 2221,
+      "4": 2680,
+      "5": 3138,
+      "6": 3596,
+      "7": 4055,
+      "8": 4513
+    },
+    "each_additional": 459
+  },
+  "maximum_allotment": {
+    "by_household_size": {
+      "1": 298,
+      "2": 546,
+      "3": 785,
+      "4": 994,
+      "5": 1183,
+      "6": 1421,
+      "7": 1571,
+      "8": 1789
+    },
+    "each_additional": 218
+  },
+  "minimum_benefit_1_2_person": 24,
+  "standard_deduction": {
+    "1": 209,
+    "2": 209,
+    "3": 209,
+    "4": 223,
+    "5": 261,
+    "6_or_more": 299
+  },
+  "earned_income_deduction_pct": 20,
+  "medical_expense_threshold": 35,
+  "maximum_excess_shelter_deduction": 744,
+  "homeless_shelter_deduction": 198.99,
+  "asset_limit": {
+    "general": 3000,
+    "elderly_or_disabled_member": 4500
+  },
+  "utah_utility_allowances": {
+    "heating_cooling": null,
+    "other_utilities": null,
+    "phone_only": null,
+    "verified": false,
+    "note": "Not found in an official source. Cases for this year do not use a utility allowance; a case that needs one goes to human review (SNAP-900)."
+  }
+}

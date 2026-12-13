@@ -1,1 +1,50 @@
-{"case_id": "C002", "household_size": 1, "monthly_income": 2600, "state": "WL", "notes": ""}
+{
+  "case_id": "C002",
+  "application_date": "2026-12-01",
+  "state": "UT",
+  "county": "Utah",
+  "members": [
+    {
+      "member_id": "M1",
+      "age": 41,
+      "relationship": "self",
+      "disabled": false,
+      "receives_ssi": false,
+      "receives_fep": false,
+      "pregnant": false,
+      "unfit_for_work": false,
+      "veteran": false,
+      "work_hours_per_month": 160.0,
+      "abawd_months_used": 0
+    }
+  ],
+  "income": [
+    {
+      "member_id": "M1",
+      "kind": "earned",
+      "source": "wages - warehouse",
+      "monthly_amount": 1850.0
+    }
+  ],
+  "resources": [
+    {
+      "kind": "savings",
+      "amount": 300.0
+    }
+  ],
+  "expenses": {
+    "rent_or_mortgage": 925.0,
+    "property_tax_and_insurance": 0.0,
+    "utilities": "other_utilities",
+    "dependent_care": 0.0,
+    "child_support_paid": 0.0,
+    "medical_elderly_disabled": 0.0,
+    "homeless": false
+  },
+  "documents_provided": [
+    "proof_of_identity",
+    "proof_of_residency",
+    "proof_of_income"
+  ],
+  "notes": "Lives alone, full-time warehouse job."
+}

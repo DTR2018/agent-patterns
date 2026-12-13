@@ -1,0 +1,50 @@
+{
+  "case_id": "C009",
+  "application_date": "2026-10-14",
+  "state": "UT",
+  "county": "Salt Lake",
+  "members": [
+    {
+      "member_id": "M1",
+      "age": 45,
+      "relationship": "self",
+      "disabled": true,
+      "receives_ssi": true,
+      "receives_fep": false,
+      "pregnant": false,
+      "unfit_for_work": false,
+      "veteran": false,
+      "work_hours_per_month": 0.0,
+      "abawd_months_used": 0
+    }
+  ],
+  "income": [
+    {
+      "member_id": "M1",
+      "kind": "unearned",
+      "source": "SSI",
+      "monthly_amount": 1012.0
+    }
+  ],
+  "resources": [
+    {
+      "kind": "savings",
+      "amount": 5200.0
+    }
+  ],
+  "expenses": {
+    "rent_or_mortgage": 600.0,
+    "property_tax_and_insurance": 0.0,
+    "utilities": "none",
+    "dependent_care": 0.0,
+    "child_support_paid": 0.0,
+    "medical_elderly_disabled": 0.0,
+    "homeless": false
+  },
+  "documents_provided": [
+    "proof_of_identity",
+    "proof_of_residency",
+    "proof_of_income"
+  ],
+  "notes": "Receives SSI. Savings from a family gift."
+}
