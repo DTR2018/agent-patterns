@@ -3,18 +3,18 @@
 Working examples of AI agent patterns: one agent, tools, MCP, RAG, multi-agent architectures, context engineering and evals.
 Each pattern is small, runnable and built on one synthetic use case, so the patterns can be compared side by side.
 
-Each pattern is built in several versions side by side: `anthropic/` (Claude Agent SDK), `openai/` (OpenAI Agents SDK), `google/` (Google ADK), and vendor-neutral variants such as `pure-python/`, `local-model/` and `from-scratch/`.
+Each pattern is built in several versions side by side: `anthropic/`, `openai/` and `google/` (each vendor's own SDK), `pure-python/` (no framework) and `langgraph/`. The patterns build on each other: 01 is one chat call, 02 adds tools and the agent loop, 03 connects to MCP servers, and so on.
 
 ## Use case
 
-A **benefits eligibility assistant** on synthetic data: answer eligibility questions from a policy manual with citations, run a deterministic eligibility calculation as a tool, return a typed determination, and flag cases for human review.
+A **Utah SNAP eligibility assistant**: decide synthetic applications under a training policy manual built on real FY2025-FY2027 federal standards, cite the manual, return a typed determination with the monthly benefit, and flag cases for human review. See [shared/data](shared/data/).
 
 ## Patterns
 
 | Folder | Pattern | What it shows |
 |---|---|---|
-| [01-single-agent](01-single-agent/) | One agent | Agent loop, tool limits, turn cap, typed output that fails loudly |
-| [02-tools](02-tools/) | Tool design | Clear descriptions, strict schemas, structured errors, plain code vs LLM step |
+| [01-single-agent](01-single-agent/) | One agent | One chat call with the context in the prompt; typed output that fails loudly |
+| [02-tools](02-tools/) | Tool design | Agent loop with tools, allow-list and turn cap; clear descriptions, strict schemas, structured errors, plain code vs LLM step |
 | [03-mcp-client](03-mcp-client/) | Use MCP | Connecting an agent and a coding agent to MCP servers |
 | [04-mcp-server](04-mcp-server/) | Build MCP | Python MCP server, auth token, tool allow-list, Inspector testing |
 | [05-rag](05-rag/) | RAG | Chunking by section, hybrid retrieval, citations, grounding rule |
@@ -37,11 +37,11 @@ Shared synthetic data and contracts live in [shared/](shared/) (the `agent-share
 ```
 01-single-agent/
   README.md      the pattern and a comparison table across versions
-  anthropic/     Claude Agent SDK
-  openai/        OpenAI Agents SDK
-  google/        Google ADK
+  anthropic/     Anthropic SDK
+  openai/        OpenAI SDK
+  google/        Google SDK
   pure-python/   no framework
-  local-model/   local model
+  langgraph/     LangGraph
 ```
 
 - Pattern first, then version. Every version uses the same task, `shared/` contracts and data, so results compare.

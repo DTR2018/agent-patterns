@@ -1,32 +1,31 @@
 # One agent
 
-A minimal agent with two tools, tool limits, a turn cap and a typed output validated with Pydantic that fails loudly and escalates.
+The simplest starting point: one model call with everything in the prompt, and a typed output validated with Pydantic that fails loudly. No tools and no loop; those start in [02-tools](../02-tools/).
 
-See also: [tutorials/pure-python-agent](../tutorials/pure-python-agent/), step 2, `v2_agent_loop.py` (the agent loop by hand).
+See also: [tutorials/pure-python-agent](../tutorials/pure-python-agent/), step 0, `v0_chat.py` (one chat call).
 
 ## What it shows
 
-- Agent loop: the model decides, your code runs tools
-- Limits: tool allow/deny lists and a turn cap
-- Contracts: validate output; on failure return status=failed with a reason
+- Context in the prompt: the policy manual and standards sent with every request
+- Structured output: ask for JSON, validate it against the `Determination` contract
+- Contracts: on a bad answer, return status=failed with a reason instead of half an answer
 
 ## Versions
 
 | Folder | Approach | Status |
 |---|---|---|
-| [anthropic/](anthropic/) | Claude Agent SDK | Not started |
-| [openai/](openai/) | OpenAI Agents SDK | Not started |
-| [google/](google/) | Google Agent Development Kit (ADK) | Not started |
-| [pure-python/](pure-python/) | No framework: the agent loop written by hand | Not started |
-| [local-model/](local-model/) | Local model (for example via Ollama) | Not started |
+| [anthropic/](anthropic/) | Claude Messages API (`anthropic` SDK) | Not started |
+| [openai/](openai/) | OpenAI Responses API (`openai` SDK) | Not started |
+| [google/](google/) | Gemini API (`google-genai` SDK) | Not started |
+| [pure-python/](pure-python/) | One chat call written by hand | Started |
+| [langgraph/](langgraph/) | A one-node LangGraph graph | Not started |
 
 ## Comparison
 
-| | anthropic | openai | google | pure-python | local-model |
+| | anthropic | openai | google | pure-python | langgraph |
 |---|---|---|---|---|---|
 | Lines of code | | | | | |
-| What the framework handles | | | | | |
-| Limits and guardrails | | | | | |
+| Structured output support | | | | | |
 | Golden-case score | | | | | |
 | Latency / cost per run | | | | | |
 

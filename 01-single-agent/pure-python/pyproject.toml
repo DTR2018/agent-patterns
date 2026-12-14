@@ -9,8 +9,8 @@ dependencies = [
     "python-dotenv>=1.2.4",
 ]
 
-[tool.ruff.lint.isort]
-known-first-party = ["agent_shared"]
-
 [tool.uv.sources]
 agent-shared = { path = "../../shared", editable = true }
+
+[tool.ruff.lint.isort]
+known-first-party = ["agent_shared"]

@@ -1,0 +1,16 @@
+[project]
+name = "tools-pure-python"
+version = "0.1.0"
+requires-python = ">=3.12"
+dependencies = [
+    "agent-shared",
+    "openai>=3.68.0",
+    "pydantic>=2.14.4",
+    "python-dotenv>=1.2.4",
+]
+
+[tool.ruff.lint.isort]
+known-first-party = ["agent_shared"]
+
+[tool.uv.sources]
+agent-shared = { path = "../../shared", editable = true }
