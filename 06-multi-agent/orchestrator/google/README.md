@@ -21,7 +21,7 @@ uv run python main.py
 uv run pytest -q
 ```
 
-Key: `GOOGLE_API_KEY` in this folder's `.env`, loaded with `python-dotenv` (never committed).
+Settings: `GOOGLE_API_KEY` and `GOOGLE_MODEL` in the `.env` at the repo root, shared by every exercise (never committed).
 
 ## Status
 

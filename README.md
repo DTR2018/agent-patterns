@@ -61,11 +61,13 @@ Install uv once: `winget install astral-sh.uv` (Windows) or see docs.astral.sh/u
 
 Each version folder is its own uv project with `pyproject.toml` and `uv.lock`; shared contracts come in as an editable local package (`agent-shared`, in `shared/`).
 
+Settings live in one `.env` at the repo root, shared by every version: copy `.env.example` to `.env` once and fill in the keys and model IDs you use. Never commit `.env`.
+
 ```bash
-cd 01-single-agent/anthropic
+cp .env.example .env          # once, at the repo root
+cd 01-single-agent/pure-python
 uv sync                       # create .venv and install the locked versions
-cp ../../.env.example .env    # add your key; never commit .env
-uv run python main.py
+uv run python agent.py C001
 uv run pytest -q
 ```
 

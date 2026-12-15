@@ -23,7 +23,7 @@ uv run python main.py
 uv run pytest -q
 ```
 
-Key: `OPENAI_API_KEY` in this folder's `.env`, loaded with `python-dotenv` (never committed).
+Settings: `OPENAI_API_KEY` and `OPENAI_MODEL` in the `.env` at the repo root, shared by every exercise (never committed).
 
 ## Status
 
