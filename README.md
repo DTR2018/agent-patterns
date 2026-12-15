@@ -22,14 +22,6 @@ A **Utah SNAP eligibility assistant**: decide synthetic applications under a tra
 | [07-context](07-context/) | Context engineering | Compaction, state outside the context, trimming tool results, prompt caching |
 | [08-evals](08-evals/) | Evals | Golden cases, test harness, baseline score, trace reading |
 
-## Tutorials
-
-Step-by-step walkthroughs kept intact, with links from the matching patterns:
-
-| Folder | Source | Steps |
-|---|---|---|
-| [tutorials/pure-python-agent](tutorials/pure-python-agent/) | Tech With Tim, "How to Build AI Agents in Pure Python" | Chat, one tool call, agent loop, MCP, memory, full harness |
-
 Shared synthetic data and contracts live in [shared/](shared/) (the `agent-shared` package).
 
 ## Layout
@@ -75,7 +67,7 @@ Each version's README lists the one-time commands that create its project. Commi
 
 ### One environment per project
 
-Every folder with a `pyproject.toml` has its own `.venv`, at whatever depth it sits (for example `tutorials/python-agents-3ways/3_langgraph`).
+Every folder with a `pyproject.toml` has its own `.venv`, at whatever depth it sits (for example `02-tools/pure-python`).
 
 **Running code.** Use `uv run` from the project folder. It uses the `.venv` beside the nearest `pyproject.toml` and ignores any other activated environment; if one is active, it warns that `VIRTUAL_ENV` doesn't match. Run `deactivate` or open a new terminal to clear the warning. Avoid plain `python` and `pip`: they use whichever environment is active, which may belong to another project.
 

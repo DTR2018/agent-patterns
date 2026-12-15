@@ -2,8 +2,6 @@
 
 Keeping long runs accurate and affordable.
 
-See also: [tutorials/pure-python-agent](../tutorials/pure-python-agent/), step 4, `v4_memory.py` (long-term memory in a markdown file).
-
 ## What it shows
 
 - Compaction vs a fresh session; what is lost in a summary

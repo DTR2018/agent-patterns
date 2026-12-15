@@ -2,8 +2,6 @@
 
 The simplest starting point: one model call with everything in the prompt, and a typed output validated with Pydantic that fails loudly. No tools and no loop; those start in [02-tools](../02-tools/).
 
-See also: [tutorials/pure-python-agent](../tutorials/pure-python-agent/), step 0, `v0_chat.py` (one chat call).
-
 ## What it shows
 
 - Context in the prompt: the policy manual and standards sent with every request

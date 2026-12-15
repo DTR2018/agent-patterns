@@ -2,8 +2,6 @@
 
 OpenAI Agents SDK
 
-See also: the hand-written version in [tutorials/pure-python-agent](../../tutorials/pure-python-agent/).
-
 ## Setup (uv)
 
 First time you build this version:
