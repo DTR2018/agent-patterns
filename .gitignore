@@ -31,3 +31,6 @@ Thumbs.db
 # Build artifacts
 dist/
 *.egg-info/
+
+# Agent memory files (personal facts)
+memory.md
