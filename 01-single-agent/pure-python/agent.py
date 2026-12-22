@@ -28,7 +28,9 @@ MODEL = config.get("OPENAI_MODEL")
 if not API_KEY or not MODEL:
     sys.exit(f"Set OPENAI_API_KEY and OPENAI_MODEL in {ENV_FILE}")
 
-client = OpenAI(api_key=API_KEY)
+TIMEOUT_SECONDS = 60  # per attempt; the SDK default is 10 minutes
+
+client = OpenAI(api_key=API_KEY, timeout=TIMEOUT_SECONDS)
 POLICY_DIR = DATA_DIR / "policy-manual"
 
 # --- the prompt: instructions, the manual and every year's standards ----------
