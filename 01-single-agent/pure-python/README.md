@@ -1,5 +1,7 @@
 # One agent - pure-python
 
+This agent decides whether a synthetic Utah household is eligible for SNAP (food assistance) and, if so, its monthly benefit.
+
 One chat call: no tools, no loop. Everything the model needs is in the prompt, and our code checks the answer.
 
 ## What `agent.py` does

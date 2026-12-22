@@ -3,4 +3,4 @@
 @AGENTS.md
 
 ## Claude Code only
-(Added during Exercise 2: path rules in .claude/rules/, the /review command, hooks.)
+- `.claude/settings.json` deny rules enforce the uv-only and golden-case rules; path rules, commands and skills live under `.claude/`.
