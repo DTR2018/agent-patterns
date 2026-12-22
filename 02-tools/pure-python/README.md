@@ -12,6 +12,7 @@ Limits written by hand here (an SDK would handle some of these for you):
 
 - **Allow-list:** only the two tools in `TOOLS` can run; any other name is blocked and reported to the model.
 - **Turn cap:** `MAX_TURNS = 8` model calls per case.
+- **Timeout:** `TIMEOUT_SECONDS = 60` per model call attempt. The SDK retries a timed-out call twice by default.
 - **Math by the model (on purpose):** the model still does the SNAP arithmetic itself. A next step is a `calculate` tool backed by `agent_shared.snap`, then comparing the golden-case scores.
 - **Escalation in code:** `needs_human_review` is forced on for `pending` decisions or confidence below 0.7.
 
