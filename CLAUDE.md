@@ -1,21 +1,37 @@
 # agent-patterns
 
-Public repo of small, runnable agent pattern examples. See AGENTS.md for shared rules.
+Public repo of small, runnable agent pattern examples. Readers learn from this code, so clarity beats cleverness.
+
+@AGENTS.md
+
+## Layout
+- `NN-pattern/<version>/` - one self-contained uv project per version (for example `01-single-agent/anthropic/`)
+- `shared/agent_shared/contracts.py` - contracts (import `agent_shared.contracts`)
+- `shared/data/` - synthetic data; the only data allowed
+- `08-evals/` - golden cases and checker
 
 ## Commands
-- Python and packages: uv only. Never use pip or create venvs by hand.
+- uv only. Never use pip or create venvs by hand.
 - Add a package (in a version folder): `uv add <package>`
 - Tests (in a version folder): `uv run pytest -q`
-- Golden cases (in 08-evals): `uv run python check_golden_cases.py`
+- Golden cases (in `08-evals`): `uv run python check_golden_cases.py`
 
-## Rules
-- Work only inside the version folder named in the task (for example `01-single-agent/anthropic/`); each is self-contained.
-- Every version of a pattern must use the same task, `shared/` contracts and data.
-- Contracts are in `shared/agent_shared/contracts.py` (import `agent_shared.contracts`). Do not change a schema without updating the golden cases.
-- Use only synthetic data from `shared/data/`.
+## Scope
+- Edit only the version folder named in the task. Never import from another version folder.
+- Every version of a pattern uses the same task, contracts and data. If a change would break that, stop and list the other versions affected.
+- Treat `shared/` as read-only unless the task names it.
+- Never edit `08-evals/golden/`. If a schema change affects it, stop and propose the new cases for me to set by hand.
 - Do not read `.env` or anything under `secrets/`.
-- Do not edit `08-evals/golden/` (expected answers are set by hand).
 
-## Way of working
-- Plan first. Small diffs, one change per commit.
-- Run the tests and golden cases after every change.
+## Agent code
+- Use each SDK's own idioms; do not build a common wrapper across providers.
+- Keep the pattern visible: no helper that hides the agent loop.
+- Every loop has a max-step limit; every model call has a timeout.
+- Keep model names in one config location. Do not change them or rely on memory for model IDs or SDK signatures; check the installed package or current docs.
+- Validate model output against the contract; handle failure explicitly.
+- Unit tests never call a live model.
+
+## Done means
+- Tests pass in the version folder, and golden cases pass once `08-evals/check_golden_cases.py` exists.
+- The version's README still matches the code and run command.
+- One change per commit.

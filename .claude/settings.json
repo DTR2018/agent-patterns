@@ -1,0 +1,15 @@
+{
+  "permissions": {
+    "deny": [
+      "Edit(/08-evals/golden/**)",
+      "Bash(pip:*)",
+      "Bash(pip3:*)",
+      "Bash(python -m pip:*)",
+      "Bash(python -m venv:*)"
+    ],
+    "ask": [
+      "Edit(/shared/**)",
+      "Bash(uv add:*)"
+    ]
+  }
+}
