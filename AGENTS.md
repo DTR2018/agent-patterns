@@ -22,7 +22,7 @@ Public repo of small, runnable agent pattern examples. Readers learn from this c
 - Every version of a pattern uses the same task, contracts and data. If a change would break that, stop and list the other versions affected.
 - Treat `shared/` as read-only unless the task names it.
 - Never edit `08-evals/golden/`. If a schema change affects it, stop and propose the new cases for me to set by hand.
-- Do not read `.env` or anything under `secrets/`.
+- Coding agents: never open or print `.env` or anything under `secrets/`. Example code loads settings from the root `.env` only through its settings loader.
 
 ## Agent code
 - Use each SDK's own idioms; do not build a common wrapper across providers.
